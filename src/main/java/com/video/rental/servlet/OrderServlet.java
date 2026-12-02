@@ -1,34 +1,43 @@
 package com.video.rental.servlet;
 
-import com.video.rental.dao.InMemoryStore;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import com.video.rental.model.RentalOrder;
+import com.video.rental.service.RentalService;
 
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
-/** 订单列表页。 */
+/** 订单列表 Controller：从数据库读取，按状态和关键词筛选并统计。 */
 @WebServlet("/orders")
 public class OrderServlet extends HttpServlet {
+    private final RentalService service = new RentalService();
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        InMemoryStore.getInstance().seedDemoOrderIfEmpty();
+        req.setCharacterEncoding("UTF-8");
         String status = req.getParameter("status");
         String keyword = req.getParameter("keyword");
-        java.util.List<com.video.rental.model.RentalOrder> orders = InMemoryStore.getInstance().listOrders();
+        List<RentalOrder> all = service.listOrders();
+        List<RentalOrder> orders = all;
         if (status != null && !status.isEmpty()) {
-            orders = orders.stream().filter(o -> status.equals(o.getStatus())).collect(java.util.stream.Collectors.toList());
+            orders = orders.stream().filter(o -> status.equals(o.getStatus()))
+                    .collect(java.util.stream.Collectors.toList());
         }
         if (keyword != null && !keyword.isEmpty()) {
-            orders = orders.stream().filter(o -> o.getEquipmentName().contains(keyword) || o.getUserName().contains(keyword)).collect(java.util.stream.Collectors.toList());
+            final String kw = keyword;
+            orders = orders.stream().filter(o -> o.getEquipmentName().contains(kw) || o.getUserName().contains(kw))
+                    .collect(java.util.stream.Collectors.toList());
         }
-        java.util.List<com.video.rental.model.RentalOrder> all = InMemoryStore.getInstance().listOrders();
-        double revenue = all.stream().filter(o -> "已预订".equals(o.getStatus())).mapToDouble(com.video.rental.model.RentalOrder::getTotalPrice).sum();
+        double revenue = all.stream().filter(o -> "已预订".equals(o.getStatus()))
+                .mapToDouble(RentalOrder::getTotalPrice).sum();
         long active = all.stream().filter(o -> "已预订".equals(o.getStatus())).count();
         long cancelled = all.stream().filter(o -> "已取消".equals(o.getStatus())).count();
+
         req.setAttribute("orders", orders);
         req.setAttribute("status", status == null ? "" : status);
         req.setAttribute("keyword", keyword == null ? "" : keyword);
@@ -36,6 +45,7 @@ public class OrderServlet extends HttpServlet {
         req.setAttribute("activeOrders", active);
         req.setAttribute("cancelledOrders", cancelled);
         req.setAttribute("revenue", revenue);
+        req.setAttribute("msg", req.getParameter("msg"));
         req.getRequestDispatcher("/orders.jsp").forward(req, resp);
     }
 }

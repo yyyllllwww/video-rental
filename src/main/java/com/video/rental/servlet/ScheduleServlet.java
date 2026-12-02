@@ -1,30 +1,32 @@
 package com.video.rental.servlet;
 
-import com.video.rental.dao.InMemoryStore;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import com.video.rental.service.RentalService;
 
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-/** 排期页：可按设备筛选，查看某设备在哪些日期段已被预订。 */
+/** 排期页 Controller：查看每台设备在哪些日期段已被预订。 */
 @WebServlet("/schedule")
 public class ScheduleServlet extends HttpServlet {
+    private final RentalService service = new RentalService();
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        InMemoryStore.getInstance().seedDemoOrderIfEmpty();
+        req.setCharacterEncoding("UTF-8");
         String id = req.getParameter("equipmentId");
-        req.setAttribute("equipments", InMemoryStore.getInstance().listEquipments(null, null));
-        req.setAttribute("allOrders", InMemoryStore.getInstance().listOrders());
+        req.setAttribute("equipments", service.listEquipments(null, null, false, null));
+        req.setAttribute("allOrders", service.listOrders());
         if (id != null && !id.isEmpty()) {
             long equipmentId = Long.parseLong(id);
-            req.setAttribute("orders", InMemoryStore.getInstance().listOrdersByEquipment(equipmentId));
+            req.setAttribute("orders", service.listOrdersByEquipment(equipmentId));
             req.setAttribute("selectedId", equipmentId);
         } else {
-            req.setAttribute("orders", InMemoryStore.getInstance().listOrders());
+            req.setAttribute("orders", service.listOrders());
         }
         req.getRequestDispatcher("/schedule.jsp").forward(req, resp);
     }
