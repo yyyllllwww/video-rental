@@ -1,17 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<% com.video.rental.dao.InMemoryStore store = com.video.rental.dao.InMemoryStore.getInstance();
-   store.seedDemoOrderIfEmpty();
-   request.setAttribute("eqCount", store.listEquipments(null, null).size());
-   request.setAttribute("orderCount", store.listOrders().size());
-   request.setAttribute("catCount", 6); %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>短视频拍摄设备租赁与排期系统</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
-<header><h1>🎬 短视频拍摄设备租赁与排期系统</h1><p>相机、镜头、灯光、收音、稳定器一站式租齐，排期冲突自动帮你避开</p><nav><a href="index.jsp">🏠 首页</a><a href="equipment">📷 设备列表</a><a href="rent">🛒 我要租设备</a><a href="orders">📋 我的订单</a><a href="schedule">🗓️ 排期查看</a></nav></header>
+<header><h1>🎬 短视频拍摄设备租赁与排期系统</h1><p>相机、镜头、灯光、收音、稳定器一站式租齐，排期冲突自动帮你避开</p><nav><a href="index.jsp">🏠 首页</a><a href="equipment">📷 设备列表</a><a href="rent">🛒 我要租设备</a><a href="orders">📋 我的订单</a><a href="schedule">🗓️ 排期查看</a><c:choose><c:when test="${sessionScope.user != null}"><a href="logout">🚪 注销(${sessionScope.user.realName})</a></c:when><c:otherwise><a href="login.jsp">🔐 登录</a></c:otherwise></c:choose></nav></header>
 <main>
+<c:if test="${param.msg == 'logout'}"><p class="error" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">已成功注销，会话已清除。</p></c:if>
   <section class="hero">
     <img class="hero-img" src="images/hero.jpg" alt="拍摄现场">
     <h2>拍一条好视频，先从租对设备开始</h2>
@@ -21,7 +17,7 @@
   <section class="stats">
     <div class="stat"><b>${eqCount}</b><span>台在库设备</span></div>
     <div class="stat"><b>${catCount}</b><span>大设备分类</span></div>
-    <div class="stat"><b>${orderCount}</b><span>条已有订单（含演示订单）</span></div>
+    <div class="stat"><b>${orderCount}</b><span>条已有订单</span></div>
     <div class="stat"><b>¥50 起</b><span>最低日租金</span></div>
   </section>
   <h2>🔥 热门拍摄套餐（按天计价，点进去单租也行）</h2>
@@ -37,7 +33,7 @@
     <div class="card"><div class="icon">🧮</div><h3>价格实时算清</h3><p>选好日期，总价 = 天数（含首尾）× 日租金，立刻显示。</p></div>
     <div class="card"><div class="icon">↩️</div><h3>订单可取消</h3><p>取消后时间段重新放出，排期页一目了然。</p></div>
   </div>
-  <p><small>技术：Servlet + JSP + JSTL · Tomcat 10 · JDK 17 · 内存演示数据，换 MySQL 见 README。</small></p>
+  <p><small>技术：JavaEE8 Servlet + JSP + JSTL · Tomcat 9 · JDK 8 · MySQL 8</small></p>
 </main>
-<footer>短视频拍摄设备租赁与排期系统 · Java EE 课程项目 · Servlet + JSP + Tomcat 10</footer>
+<footer>短视频拍摄设备租赁与排期系统 · Java EE 课程项目 · Servlet + JSP + Tomcat 9</footer>
 </body></html>
